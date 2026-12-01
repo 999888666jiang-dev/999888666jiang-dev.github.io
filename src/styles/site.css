@@ -1763,3 +1763,25 @@ body { font-family: var(--font-sans); font-size: var(--fs-body); line-height: 1.
 
 /* M10I: 轮播底部标题安全区 —— 底部渐隐单独收小，标签由 island 钳制在安全线以上 */
 .projects-stage::after { height: var(--gallery-fade-bottom-size); }
+
+/* ================= M12-A: external gallery caption row (no canvas titles) ================= */
+:root { --gallery-caption-h: 40px; }
+@media (max-width: 899px) { :root { --gallery-caption-h: 36px; } }
+.projects-stage { height: calc(var(--gallery-height) + var(--gallery-caption-h)); }
+.projects-gallery { position: absolute; inset: 0 0 var(--gallery-caption-h) 0; }
+.projects-selected {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--gallery-caption-h);
+  margin: 0;
+  padding: var(--space-2) var(--space-4) 0;
+  font-size: var(--fs-body-sm);
+  line-height: 1.4;
+  text-align: center;
+  color: var(--color-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

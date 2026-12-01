@@ -341,19 +341,44 @@ function initProjectsGallery() {
   const section = document.getElementById('projects');
   if (!section) return;
   let started = false;
-  const fallback = () => { section.dataset.view = 'grid'; };
+  let prevFocus = null;
+  const focusVisibleDetail = () => {
+    const btn = section.querySelector('.project-card__detail');
+    if (btn) btn.focus({ preventScroll: true });
+  };
+  const fallback = () => {
+    section.dataset.view = 'grid';
+    // M12-A: if the lazy mount/downgrade hid the focused grid item, return focus to a visible detail button
+    if (prevFocus && prevFocus !== document.body && document.activeElement === document.body) focusVisibleDetail();
+  };
   const start = () => {
     if (started) return;
     started = true;
+    prevFocus = document.activeElement;
     let ok = false;
     try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch { ok = false; }
     if (!ok) { fallback(); return; }
     const timer = setTimeout(() => { if (section.dataset.view !== 'gallery') fallback(); }, 2500);
     import('./islands/circular-gallery-mount.jsx')
-      .then(({ mountGallery }) => {
-        const api = mountGallery({ reduced: narrative.reduced });
+      .then(({ mountGallery, buildGalleryItems }) => {
+        const items = buildGalleryItems();
+        const selected = section.querySelector('[data-gallery-selected]');
+        const syncCaption = (index) => {
+          if (!selected) return;
+          selected.textContent = items[index]?.text ?? '';
+        };
+        const api = mountGallery({ reduced: narrative.reduced, onActiveChange: syncCaption });
         clearTimeout(timer);
-        if (!api) fallback();
+        if (!api) { fallback(); return; }
+        syncCaption(0);
+        // M12-A: restoring focus after lazy mount (no wrapper); only when a grid/stage item previously held focus
+        const relFocus = () => {
+          const galleryRoot = section.querySelector('.circular-gallery');
+          if (!galleryRoot) return;
+          const wasInside = !!prevFocus && prevFocus !== document.body && !!(prevFocus.closest?.('.project-grid') || prevFocus.closest?.('.projects-stage'));
+          if (wasInside && document.activeElement === document.body) galleryRoot.focus({ preventScroll: true });
+        };
+        requestAnimationFrame(() => requestAnimationFrame(relFocus));
       })
       .catch((error) => {
         clearTimeout(timer);
@@ -471,7 +496,7 @@ function initDetailScene() {
     aboutTop = about.getBoundingClientRect().top + scrollY;
     honorsTop = honors ? honors.getBoundingClientRect().top + scrollY : document.documentElement.scrollHeight;
     fadeStart = honorsTop - innerHeight;
-    fadeEnd = honorsTop - innerHeight * 0.55;
+    fadeEnd = honorsTop - innerHeight * 0.5;
   };
   const dur = () => (Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 10);
   const seek = (t) => {

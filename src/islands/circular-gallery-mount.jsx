@@ -33,7 +33,7 @@ function openDetail(slug, index, triggerOverride = null) {
     .catch((error) => console.warn('[detail] 详情卡加载失败', error));
 }
 
-function GalleryApp({ reduced }) {
+function GalleryApp({ reduced, onActiveChange }) {
   const [paused, setPaused] = useState(false);
   const [size, setSize] = useState(gallerySize);
 
@@ -122,19 +122,21 @@ function GalleryApp({ reduced }) {
       dpr={Math.min(window.devicePixelRatio || 1, 2)}
       textColor="#ffffff"
       fontUrl={`${BASE}fonts/Inter-SemiBold.woff2`}
+      showTitles={false}
+      onActiveChange={onActiveChange}
       onItemClick={(item, index) => openDetail(item?.slug, index)}
     />
   );
 }
 
 // M6.2：把静态网格替换为 CircularGallery（失败时不调用，保留静态网格）
-export function mountGallery({ reduced = false } = {}) {
+export function mountGallery({ reduced = false, onActiveChange } = {}) {
   const stage = document.querySelector('[data-projects-stage]');
   const host = stage?.querySelector('[data-gallery-mount]');
   const section = document.getElementById('projects');
   if (!stage || !host || !section) return null;
   const root = createRoot(host);
-  root.render(<GalleryApp reduced={reduced} />);
+  root.render(<GalleryApp reduced={reduced} onActiveChange={onActiveChange} />);
   stage.hidden = false;
   section.dataset.view = 'gallery';
   section.dataset.islandState = 'gallery';
