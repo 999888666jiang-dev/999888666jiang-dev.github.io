@@ -471,7 +471,7 @@ function initDetailScene() {
     aboutTop = about.getBoundingClientRect().top + scrollY;
     honorsTop = honors ? honors.getBoundingClientRect().top + scrollY : document.documentElement.scrollHeight;
     fadeStart = honorsTop - innerHeight;
-    fadeEnd = honorsTop - innerHeight * 0.25;
+    fadeEnd = honorsTop - innerHeight * 0.55;
   };
   const dur = () => (Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 10);
   const seek = (t) => {

@@ -844,6 +844,7 @@ html.detail-lock { overscroll-behavior: none; }
 :root {
   --gallery-height: min(58vh, 520px);
   --gallery-fade-size: 35%;
+  --gallery-fade-bottom-size: 0px;
   --gallery-fade-color: rgba(10, 11, 12, 0.92);
   --gallery-radius: 12px;
 }
@@ -1759,3 +1760,6 @@ body { font-family: var(--font-sans); font-size: var(--fs-body); line-height: 1.
 }
 .detail-bg__scrim { position: absolute; inset: 0; }
 .detail-particles { transition: none; }
+
+/* M10I: 轮播底部标题安全区 —— 底部渐隐单独收小，标签由 island 钳制在安全线以上 */
+.projects-stage::after { height: var(--gallery-fade-bottom-size); }

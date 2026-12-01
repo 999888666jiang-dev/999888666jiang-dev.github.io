@@ -471,7 +471,7 @@ const CircularGallery = ({
         el.className = CLASSES.label;
         el.style.opacity = '0';
         labelLayer.appendChild(el);
-        return { el, slot: null, font: '', text: '' };
+        return { el, slot: null, font: '', text: '', metricW: 0, metricH: 0 };
       });
     };
 
@@ -617,10 +617,14 @@ const CircularGallery = ({
             entry.slot = card.slot;
             entry.text = card.item.text;
             entry.el.textContent = card.item.text;
+            entry.metricW = 0;
+            entry.metricH = 0;
           }
           if (entry.font !== font) {
             entry.font = font;
             entry.el.style.font = font;
+            entry.metricW = 0;
+            entry.metricH = 0;
           }
           const size = card.labelSize;
           const offset = card.h / 2 + size * 1.1;
@@ -628,10 +632,19 @@ const CircularGallery = ({
           const y = card.y - Math.cos(card.angle) * offset;
           const cssX = view.width / 2 + x;
           const cssY = view.height / 2 - y;
+          // M10I: keep card titles inside the gallery clip and above the bottom fade (no clipped text)
+          const fadeBottomToken = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gallery-fade-bottom-size'));
+          const fadeBottom = Number.isFinite(fadeBottomToken) ? fadeBottomToken : 72;
+          if (!entry.metricW) { entry.metricW = entry.el.offsetWidth; entry.metricH = entry.el.offsetHeight; }
+          const rotatedHalf = entry.metricW
+            ? (entry.metricW * Math.abs(Math.sin(card.angle)) + entry.metricH * Math.abs(Math.cos(card.angle))) / 2
+            : size * 0.85;
+          const safeBottom = view.height - fadeBottom - 6;
+          const labelCenterY = Math.min(cssY, safeBottom - rotatedHalf);
           const edge = fade(cssX / view.width) * fade(1 - cssX / view.width);
           entry.el.style.fontSize = `${size}px`;
           entry.el.style.color = s.textColor;
-          entry.el.style.transform = `translate(${cssX}px, ${cssY}px) translate(-50%, -50%) rotate(${-card.angle}rad)`;
+          entry.el.style.transform = `translate(${cssX}px, ${labelCenterY}px) translate(-50%, -50%) rotate(${-card.angle}rad)`;
           entry.el.style.opacity = String(card.alpha * card.labelAlpha * mix(edge, 1, card.focus));
         });
       }
