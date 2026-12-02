@@ -16,13 +16,15 @@ function gallerySize() {
 }
 
 export function buildGalleryItems() {
-  return (siteContent.projects ?? []).map((project) => ({
+  return (siteContent.projects ?? []).slice()
+    .sort((x, y) => (x.order ?? 999) - (y.order ?? 999))
+    .map((project) => ({
     image: `${BASE}${project.cover}`,
     text: `${project.title ?? '作品'}${SUFFIX[project.sourceType] ?? ''}`,
     description: project.value ?? '',
     alt: project.alt || project.title || '作品封面',
     slug: project.slug
-  }));
+    }));
 }
 
 function openDetail(slug, index, triggerOverride = null) {

@@ -146,9 +146,20 @@ export const siteContent = {
     'CAAC 中型超视距直升机机长'
   ],
 
-  // 作品集：静态网格先渲染前 6 条（NDA 只做文字说明，不进网格/不弹卡）
+  // 作品集：按 order 排序；初始网格可视前 6 条（3×2），更多条目在网格内滚动；NDA 只做文字说明，不进网格/不弹卡
   // 状态色：live #22c55e / experiment #f59e0b / local #9ca3af / case-study #94a3b8
   projects: [
+    {
+      sourceType: 'external', externalUrl: 'https://999888666jiang-dev.github.io/star-and-candle/',
+      slug: 'star-and-candle', title: '星烛 Star & Candle',
+      value: '中文塔罗自我对话网站：78 张牌义、hash 路由、本地记录与可选 DeepSeek 解析；原生 HTML/CSS/JS，无框架、无 CDN',
+      role: '作者', stack: ['HTML', 'CSS', 'JavaScript', 'WebGL2'],
+      period: '2026.11–12',
+      links: { live: 'https://999888666jiang-dev.github.io/star-and-candle/', repo: 'https://github.com/999888666jiang-dev/star-and-candle' },
+      cover: 'media/projects/star-and-candle/cover.webp', images: [],
+      status: 'live', category: 'web', featured: true, order: 1, alt: '星烛 Star & Candle 首屏截图',
+      rightsNote: '公开仓库/在线演示；牌面公版 RWS，字体 OFL，HoloCard 参考 MIT+Commons Clause；不宣称算命/预测', detailPath: null
+    },
     {
       sourceType: 'external', externalUrl: 'https://999888666jiang-dev.github.io/jiangrui-ai-flight-lab/',
       slug: 'ai-flight-lab', title: 'AI Flight Lab 个人网站',
@@ -157,8 +168,19 @@ export const siteContent = {
       period: '2026.05–07',
       links: { live: 'https://999888666jiang-dev.github.io/jiangrui-ai-flight-lab/', repo: 'https://github.com/999888666jiang-dev/jiangrui-ai-flight-lab' },
       cover: 'media/projects/ai-flight-lab/cover.webp', images: [],
-      status: 'live', category: 'web', featured: true, order: 1, alt: 'AI Flight Lab 首屏截图',
+      status: 'live', category: 'web', featured: true, order: 2, alt: 'AI Flight Lab 首屏截图',
       rightsNote: '公开仓库 / 在线演示；未附 LICENSE，代码版权归作者', detailPath: null
+    },
+    {
+      sourceType: 'external', externalUrl: 'https://tiefanwan.online/',
+      slug: 'tiefanwan', title: '铁饭碗 · 全国公职岗位查询',
+      value: '结构化查询公务员/事业编/军队文职/央国企/铁路/空乘等岗位与地市人才周；13,936 条广东/江苏 + 31 条北京；保留官方原文/报名截止/考试时间/来源；线上可用，数据覆盖 partial（T-08 未完成）',
+      role: '作者', stack: ['HTML', 'CSS', 'JavaScript', 'Python 云函数采集'],
+      period: '2026.11',
+      links: { live: 'https://tiefanwan.online/' },
+      cover: 'media/projects/tiefanwan/cover.webp', images: [],
+      status: 'live', category: 'tool', featured: false, order: 3, alt: '铁饭碗 · 全国公职岗位查询 首屏截图（线上）',
+      rightsNote: '数据来自官方公告；历史职位不标为当前可报；覆盖 partial，T-08 未完成；未核验 repo 不填', detailPath: null
     },
     {
       sourceType: 'external', externalUrl: 'https://999888666jiang-dev.github.io/daliuren/',
@@ -168,7 +190,7 @@ export const siteContent = {
       period: '2026.09',
       links: { live: 'https://999888666jiang-dev.github.io/daliuren/', repo: 'https://github.com/999888666jiang-dev/daliuren' },
       cover: 'media/projects/daliuren/cover.webp', images: [],
-      status: 'live', category: 'web', featured: true, order: 2, alt: '观象 · 大六壬 首屏截图',
+      status: 'live', category: 'web', featured: true, order: 4, alt: '观象 · 大六壬 首屏截图',
       rightsNote: '公开仓库，未附 LICENSE；仅作作品展示', detailPath: null
     },
     {
@@ -179,7 +201,7 @@ export const siteContent = {
       period: '2026.11',
       links: { live: 'https://999888666jiang-dev.github.io/qzfs-reader/', repo: 'https://github.com/999888666jiang-dev/qzfs-reader' },
       cover: 'media/projects/qzfs-reader/cover.webp', images: [],
-      status: 'live', category: 'reader', featured: false, order: 3, alt: '全职法师阅读站 UI 框架截图（不展示正文）',
+      status: 'live', category: 'reader', featured: false, order: 5, alt: '全职法师阅读站 UI 框架截图（不展示正文）',
       rightsNote: '仅展示阅读界面与前端实现；小说正文版权归原作者，不展示正文', detailPath: null
     },
     {
@@ -189,19 +211,8 @@ export const siteContent = {
       role: '作者', stack: ['React 19', 'TypeScript', 'Vite', 'ECharts', 'Tailwind CSS'],
       period: '2026.06',
       links: {}, cover: 'media/projects/yunyanfpv/cover.webp', images: [],
-      status: 'wip', category: 'tool', featured: false, order: 4, alt: '云烟 FPV 工作台截图（实验，PID 效果待验证）',
+      status: 'wip', category: 'tool', featured: false, order: 6, alt: '云烟 FPV 工作台截图（实验，PID 效果待验证）',
       rightsNote: '本地实验；PID 分析效果未验证；不宣称准确或专业', detailPath: null
-    },
-    {
-      sourceType: 'local', externalUrl: null,
-      slug: 'tiefanwan', title: '铁饭碗 · 国家公职岗位查询',
-      value: '31 条北京在报 + 13,936 条广东/江苏 2027 历史职位；保留官方公告/截止/笔试/来源；未部署',
-      role: '作者', stack: ['HTML', 'CSS', 'JavaScript'],
-      period: '2026.11',
-      links: {}, cover: 'media/projects/tiefanwan/cover.webp', images: [],
-      status: 'wip', category: 'tool', featured: false, order: 5, alt: '铁饭碗查询站数据列表截图（本地，未部署）',
-      note: '数据来自官方公告，历史职位不标注为当前可报；公开前由用户确认。',
-      rightsNote: '本地项目，未部署；数据来自官方公告，历史职位不标注为当前可报；公开前由用户确认', detailPath: null
     },
     {
       sourceType: 'case-study', externalUrl: null,
@@ -210,7 +221,7 @@ export const siteContent = {
       role: '设计 / 开发', stack: ['Electron', 'JavaScript', 'DSH 插件', '本地 sidecar'],
       period: '2026.11',
       links: {}, cover: 'media/projects/guwang-yuan-2/cover.webp', images: [],
-      status: 'archived', category: 'case-study', featured: false, order: 6, alt: '蛊王源 2 代窗口截图（过程证据）',
+      status: 'archived', category: 'case-study', featured: false, order: 7, alt: '蛊王源 2 代窗口截图（过程证据）',
       rightsNote: '失败项目复盘；截图仅作过程证据，不宣称可用产品', detailPath: null
     }
   ],
