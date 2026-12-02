@@ -1785,3 +1785,66 @@ body { font-family: var(--font-sans); font-size: var(--fs-body); line-height: 1.
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ================= M12.2 hero CTA (查看作品 / 联系我) ================= */
+.hero-actions {
+  grid-area: 3 / 1;
+  align-self: end;
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 360px;
+}
+.hero-actions__row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 var(--space-20);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-body-sm);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-expo), border-color var(--dur-fast) var(--ease-expo),
+    background-color var(--dur-fast) var(--ease-expo), color var(--dur-fast) var(--ease-expo);
+}
+.hero-cta--primary { min-width: 128px; background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.hero-cta--ghost { min-width: 112px; background: transparent; color: var(--color-ink); border-color: var(--color-hairline); }
+.hero-cta:hover { transform: translateY(-1px); }
+.hero-cta--ghost:hover { border-color: color-mix(in srgb, var(--color-ink) 30%, transparent); }
+.hero-cta:active { transform: translateY(0); }
+.hero-cta:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.hero-actions__proof {
+  margin: 0;
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+html.narrative .hero-actions {
+  opacity: calc(1 - var(--exit));
+  filter: blur(calc(var(--exit) * 12px));
+  transform: translate3d(0, calc(var(--exit) * -28px), 0);
+}
+html.past-narrative .frame .hero-actions,
+html.act-mode .frame .hero-actions,
+html.cards-visible .frame .hero-actions { display: none !important; }
+@media (max-width: 767px) {
+  .frame { grid-template-rows: auto auto 1fr auto auto; }
+  .hero-actions { grid-area: 4 / 1; align-self: end; margin-bottom: var(--space-3); max-width: none; }
+  .foot { grid-area: 5 / 1; }
+}
+@media (max-width: 640px) {
+  .hero-actions__row { display: grid; grid-template-columns: 1fr 1fr; }
+  .hero-cta { width: 100%; min-width: 0; padding: 0 var(--space-3); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero-actions { margin-bottom: var(--space-2); }
+  .hero-cta { height: 44px; }
+  .hero-actions__proof { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-cta { transition: none; } }
