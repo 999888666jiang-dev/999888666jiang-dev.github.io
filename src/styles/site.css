@@ -1865,7 +1865,14 @@ html.cards-visible .frame .hero-actions { display: none !important; }
 }
 
 /* ================= M14 static project cards: vertical image + solid body ================= */
-#projects .project-grid { align-content: start; grid-auto-rows: max-content; }
+#projects .project-grid {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+  align-content: start;
+  grid-auto-rows: max-content;
+}
 #projects .project-card { display: flex; flex-direction: column; overflow: hidden; }
 #projects .project-card__media { display: block; flex: 0 0 auto; overflow: hidden; background: var(--color-canvas); }
 #projects .project-card__media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
@@ -1903,6 +1910,8 @@ html.cards-visible .frame .hero-actions { display: none !important; }
 #projects .project-card__stack {
   height: 48px;
   max-height: 48px;
+  row-gap: var(--space-1);
+  column-gap: var(--space-2);
   overflow: hidden;
   align-content: flex-start;
   background: none;
@@ -1919,6 +1928,7 @@ html.cards-visible .frame .hero-actions { display: none !important; }
   padding: 0;
   border-radius: 0;
 }
+#projects .project-card__stack li { padding-top: 2px; padding-bottom: 2px; line-height: 1.35; }
 #projects .project-card__links { min-height: 32px; align-items: center; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
 #projects .project-card__links > * { flex: none; white-space: nowrap; }
 @media (max-width: 640px) {
