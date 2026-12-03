@@ -157,7 +157,7 @@ breakpoints: { mobile: "375px", tablet: "768px", narrow: "899px", desktop: "1280
 4. **SectionHeader**：mono kicker + section 标题 + hairline 分隔；编号 01–05 用 CSS counter。
 5. **GlassCard**：`surface-2` 半透明 + blur(10px) + hairline；正文必须 ≥4.5:1。
 6. **ExpCard / HonorCard（M11.2 统一卡片）**：经验与荣誉/证书共用同一卡片组件——padding **24px**、圆角 **12px**、`--color-sheet` 90%（color-mix）+ hairline；experience 单一 3 卡 grid（移动 1 列），honors 为荣誉+证书同一列表 7 卡（auto-fit，≥1200 4 列）；hover 120ms + `translateY(-1px)`、active、focus-visible（2px ring）；卡片标题 heading、正文 body-sm、meta caption/mono。
-7. **ProjectCard**：静态项目卡 + 技术栈 tag pill + 详情按钮；hover 120ms + translateY(-1px)。
+7. **ProjectCard**：静态项目卡 = **上下布局**（16:10 封面在上、实底 body 在下，body `--color-surface-1` + hairline 分隔，不叠字）；标题 1 行 ellipsis（`--fs-heading`/1.25/600）、value 2 行 clamp、stack ≤2 行（48px）、meta/links 1 行；body min-height 196（移动 padding 20）；hover 120ms + translateY(-1px)。**构图差异**：静态网格是“图像优先 + 实底信息区”上下卡；轮播（CircularGallery）是“图像优先 + 画布外 caption 行”（`showTitles={false}` + `.projects-selected`），二者共享 16:10 封面、20/14/12 字号层级、token、状态与链接，但**不强行像素一致**。
 8. **CircularGallery**：3D 轮播岛；键盘 Enter/Space 开卡；离开视口暂停 autoScroll；**`showTitles={false}`（画布内不再绘制标题）**；当前标题改为外部 caption 行 `.projects-selected`（`--gallery-caption-h: 40px`，≤899 36px；stage 高 `calc(gallery-height + caption-h)`、gallery `inset:0 0 caption-h 0`；14px/1.4/单行省略/`aria-live=polite`），由 `onActiveChange` 同步点击/拖拽/方向键。
 9. **DetailModal**（ReflectiveCard）：遮罩 `--z-overlay`（500）/ 面板 `--z-modal`（1000）；遮罩点击/关闭/Esc/返回四路径；关闭恢复 scrollY±2；焦点回 `.circular-gallery`。
 10. **ContactCard**：邮箱/GitHub 按钮 + 联系说明；按钮 ≥4.5:1；不出现手机号。
@@ -199,6 +199,7 @@ breakpoints: { mobile: "375px", tablet: "768px", narrow: "899px", desktop: "1280
 
 ## 10. Iteration · 迭代与验收
 
+- **M14 静态作品卡上下布局（2026-12-04）**：修复静态网格文字压在封面亮部（星烛/铁饭碗浅色封面不可读、AI 标题与封面内文字重叠）；`.project-card` flex column + overflow hidden，`__media` 16:10 图像、`__body` 实底 `--color-surface-1` + hairline + min-height 196，禁止透明/负 margin/absolute 铺满；标题 20/1.25/600 单行 ellipsis、value 2 行 clamp、stack 48px、meta/links 单行；6 卡等高、value 不撑高；移动单列同布局 padding 20。**构图差异见 §7 ProjectCard**：静态网格上下卡 vs 轮播图像+caption，共享 16:10/字号/token，不强行像素一致。
 - **M11.0（本文档）**：只出 DESIGN.md，不改样式。验收：YAML 可解析、8 章齐、token 表完整、components ≥10、无散落裸色值（颜色集中在 Colors 章）。
 - **M11.1 P0**：字号收敛 7 级（正文 16/1.7、无 <12px、中文无负字距、system-ui）、`:focus-visible` 2px+offset2、颜色/间距/圆角/z-index 走 token、灰阶收敛 4 档、文字列局部底 AA；清理 `index.html` 字面量 `\n`；OG/canonical 改 `https://yunyanfpv.cn/`。
   - **进度（2026-11-23，M11.1c）**：site.css 颜色/间距/圆角 token 化（98/54/27 处）；灰阶收敛 4 档；字号下限 12px、正文 16/1.7、中文 tracking ≥ -0.01em；`:focus-visible` 2px+2px；AA 复测 p95：正文 ≥6.74、大字 ≥5.93（品牌字 p95）、hero caption 4.28→5.39（局部暗光晕，不改布局/不整页压暗）、focus ring 11.76；技能 4 卡 4/2/1 列等高；`index.html` 字面量 `\n` 清理、canonical/og 统一 yunyanfpv.cn（含运行时 `site-content.js`，修 main.js 覆盖回 github.io）；修复 `lastFlight` 未声明导致 strict-mode ReferenceError（M10 遗留）。

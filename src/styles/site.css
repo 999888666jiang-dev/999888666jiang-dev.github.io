@@ -1863,3 +1863,64 @@ html.cards-visible .frame .hero-actions { display: none !important; }
 @media (max-width: 1023px) {
   #about .skill-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
 }
+
+/* ================= M14 static project cards: vertical image + solid body ================= */
+#projects .project-grid { align-content: start; grid-auto-rows: max-content; }
+#projects .project-card { display: flex; flex-direction: column; overflow: hidden; }
+#projects .project-card__media { display: block; flex: 0 0 auto; overflow: hidden; background: var(--color-canvas); }
+#projects .project-card__media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+#projects .project-card__body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 196px;
+  padding: var(--space-5);
+  background: var(--color-surface-1);
+  border-top: 1px solid var(--color-hairline);
+}
+#projects .project-card__title-row { align-items: center; min-width: 0; }
+#projects .project-card__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-heading);
+  line-height: 1.25;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#projects .project-card__status { flex: none; }
+#projects .project-card__value {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.55em * 2);
+  font-size: var(--fs-body-sm);
+  line-height: 1.55;
+}
+#projects .project-card__stack {
+  height: 48px;
+  max-height: 48px;
+  overflow: hidden;
+  align-content: flex-start;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+#projects .project-card__meta {
+  min-height: 1.5em;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+#projects .project-card__links { min-height: 32px; align-items: center; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+#projects .project-card__links > * { flex: none; white-space: nowrap; }
+@media (max-width: 640px) {
+  #projects .project-card__body { padding: var(--space-20); }
+}
