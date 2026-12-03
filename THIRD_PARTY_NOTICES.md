@@ -18,7 +18,7 @@
 | `@hugeicons/react` | 1.1.10（精确 pin） | M6.3 卡面图标 | MIT — https://github.com/hugeicons/hugeicons-react | 自托管打包，随详情卡懒加载 |
 | `@hugeicons/core-free-icons` | 4.4.0（精确 pin） | M6.3 卡面图标 | MIT — https://github.com/hugeicons/hugeicons-react | 同上 |
 
-用户提供的素材：Lanyard 正面照由用户提供（`E:\微信图片_20261122015201_350_2.jpg`），处理后放入 `public/media/lanyard/front.jpg`；原图不入库。
+用户提供的素材：Lanyard 正面照由用户提供，处理后放入 `public/media/lanyard/front.jpg`；原图不入库（文件名含个人来源信息，不记录）。
 
 ## 待核对（M4/M5 引入前）
 

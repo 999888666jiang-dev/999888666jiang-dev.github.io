@@ -7,8 +7,8 @@ const BASE = import.meta.env.BASE_URL;
 export const siteContent = {
   meta: {
     lang: 'zh-CN',
-    title: '姜睿 · 大模型应用开发 / Agent 工作流',
-    description: '姜睿（JIANG RUI）· 软件工程 2027 届 · 深圳。约 1.5 年 Coze / Dify 实践：智能体与工作流、Prompt 调试、效果验证；方向大模型应用开发 / Agent 工作流。',
+    title: '姜睿 · 大模型应用开发 / AI Agent',
+    description: '姜睿（JIANG RUI）· 软件工程 2027 届 · 深圳 / 广州。约 1.5 年 Coze / Dify 实践：智能体与工作流、DeepSeek 分级路由、Prompt 调试与证据约束；方向大模型应用开发 / AI Agent。',
     themeColor: '#0a0b0c',
     ogImage: 'https://yunyanfpv.cn/media/poster.jpg',
     robots: 'noindex,nofollow'
@@ -17,10 +17,10 @@ export const siteContent = {
   identity: {
     nameZh: '姜睿',
     nameLatin: 'JIANG RUI',
-    role: '大模型应用开发 / Agent 工作流',
-    tagline: '软件工程 2027 届 · 深圳 · 约 1.5 年 Coze / Dify 实践',
+    role: '大模型应用开发 / AI Agent',
+    tagline: '软件工程 2027 届 · 深圳 / 广州 · 约 1.5 年 Coze / Dify 实践',
     brand: { main: ['JIANG', 'RUI'], alt: ['AI AGENT', 'WORKFLOW'], crew: ['SOFTWARE', '2027'] },
-    cap: ['软件工程 2027 届 · 深圳 · 约 1.5 年 Coze / Dify 实践', 'PORTFOLIO 2026']
+    cap: ['软件工程 2027 届 · 深圳 / 广州 · 约 1.5 年 Coze / Dify 实践', 'PORTFOLIO 2026']
   },
 
   clock: { timeZone: 'Asia/Shanghai', zoneLabel: ['ASIA', 'SHANGHAI'] },
@@ -58,11 +58,11 @@ export const siteContent = {
   },
 
   hero: {
-    lede: '约 1.5 年 Coze 智能体与工作流实践：Prompt 调试、效果验证、异常记录；做过 Dify 本地化部署；用 Vibe Coding + Vue 3 把 AI 实验做成上线网站。方向：大模型应用开发 / Agent 工作流。',
+    lede: '约 1.5 年 Coze 智能体与工作流实践：Prompt 调试、效果验证、异常记录；做过 Dify 本地化部署、DeepSeek 分级路由、证据约束与质量门禁；用 Vibe Coding 把 AI 实验做成上线网站。方向：大模型应用开发 / AI Agent。',
     foot: ['©2026', 'SCROLL']
   },
 
-  section2: { statement: '用 Agent 工作流把想法上线。', label: '方向陈述' },
+  section2: { statement: '用证据约束把 AI 工作流做成可运行的系统。', label: '方向陈述' },
 
   section3: {
     notes: [
@@ -90,37 +90,36 @@ export const siteContent = {
     ]
   },
   about: {
-    summary: '广州新华学院软件工程本科（2023—2027，2027 届），方向大模型应用开发 / Agent 工作流：约 1.5 年 Coze 智能体与工作流实践，做过 Dify 本地化部署、Vibe Coding 上线网站与用户反馈整理。',
-    mission: '把 AI 实验做成能上线的应用，让工作流可复核、可维护。',
-    pills: ['大模型应用开发', 'Agent 工作流', 'Coze / Dify', 'Vue 3 / 前端交付']
+    summary: '广州新华学院软件工程本科（2023.09—2027.07，2027 届），方向大模型应用开发 / AI Agent：约 1.5 年 Coze 智能体与工作流实践，做过 Dify 本地化部署、DeepSeek 分级路由、证据约束与质量门禁、Vibe Coding 上线网站。',
+    mission: '把 AI 能力做成可复核、可维护、能上线的系统。',
+    pills: ['大模型应用 / AI Agent', 'Coze / Dify', 'DeepSeek 分级路由', '证据约束 / 质量门禁']
   },
 
   skills: [
-    { title: '大模型应用 / Agent 工作流', detail: 'Coze 智能体与工作流、Prompt 调试、效果验证、异常记录、Dify 本地化部署。' },
-    { title: '应用交付 / 前端', detail: 'Vibe Coding、Vue 3、TypeScript、Vite、Tailwind CSS、GSAP、Three.js。' },
-    { title: '数据与需求', detail: 'Python 数据整理、用户反馈归类、竞品分析、需求文档。' },
-    { title: '设计表达', detail: '熟练使用 Figma 做页面结构、流程图与低/中保真原型。' }
+    { title: '大模型应用 / Agent 工作流', detail: 'Coze 智能体与工作流（约 1.5 年）、Dify 本地化、DeepSeek Flash/Pro 分级路由、Prompt 调试、证据约束、token 预算与频控。' },
+    { title: '编程与后端', detail: 'Python 主力、Linux、MySQL、FastAPI、SQLAlchemy/Alembic、PostgreSQL/Redis/MinIO、Docker Compose、JWT/CSRF/CSP、pytest、ruff/mypy/bandit。' },
+    { title: '前端与工程', detail: 'Vue 3、React 19、TypeScript、Vite、Tailwind CSS、Three.js / GSAP、Figma、Git、Playwright。' }
   ],
 
   experience: [
-    {
-      company: '酣睡博士（深圳）科技有限公司',
-      role: '测试开发工程师（实习）',
-      period: '2024.07—2024.09',
-      highlights: [
-        '参与智能止鼾产品设计，完成 5 款竞品功能分析，提出 3 项差异化功能建议并获采纳。',
-        '使用 Python 收集整理 200+ 份用户反馈，归类用户需求与体验问题，形成产品需求文档。',
-        '参与原型机测试，发现并协助解决 2 个关键性能问题，协助完成测试记录与阶段性复盘。'
-      ]
-    },
     {
       company: '广州极飞科技股份有限公司',
       role: '无人机实验员（实习）',
       period: '2026.06—2026.08',
       highlights: [
         '参与无人机、智能农用无人车、智能灌溉等多型号部件质量测试，按需设计临时测试方案。',
-        '分析飞行日志判断设备状态或故障原因，负责固件更新烧录、设备维护与维修。',
+        '分析飞行日志，按“现象—复现条件—结论”定位异常、炸机与固件问题；负责固件更新烧录、设备维护与维修。',
         '在复杂设备测试场景中做问题记录、异常归类与验证闭环，适应多任务推进。'
+      ]
+    },
+    {
+      company: '酣睡博士（深圳）科技有限公司',
+      role: '测试开发工程师（实习）',
+      period: '2024.07—2024.09',
+      highlights: [
+        '参与智能止鼾新品设计与测试用例，完成 5 款竞品功能分析，提出 3 项差异化功能建议并获采纳。',
+        '使用 Python 收集整理 200+ 份用户反馈，归类用户需求与体验问题，形成产品需求文档。',
+        '参与原型机测试，发现并协助解决 2 个关键性能问题，完成测试记录与阶段性复盘。'
       ]
     }
   ],
@@ -134,13 +133,12 @@ export const siteContent = {
   education: { school: '广州新华学院', major: '软件工程', degree: '本科在读', period: '2023—2027', note: '2027 届' },
 
   honors: [
-    '第十四届“挑战杯”广东大学生创业计划竞赛 省级银奖（团队）',
-    '广东女大学生创新创业大赛“她轻创” 综合奖省级银奖（团队）',
-    '中国国际大学生创新大赛（2024）校内赛 金奖、优胜奖（团队）'
+    '第十四届“挑战杯”广东大学生创业计划竞赛 省级银奖（团队，AI 问诊 · 智能灸）',
+    '广东女大学生创新创业大赛“她轻创” 综合奖省级银奖（团队）'
   ],
 
   certificates: [
-    '软件著作权：《神经网络荧光检测系统 V1.0》共同著作权人（2025 年登记）',
+    '软件著作权：《神经网络荧光检测系统 V1.0》第一著作权人 2025SR0482968（2025.03）',
     'CAAC 多旋翼教员',
     'CAAC 中型超视距多旋翼机长',
     'CAAC 中型超视距直升机机长'
@@ -163,9 +161,9 @@ export const siteContent = {
     {
       sourceType: 'external', externalUrl: 'https://999888666jiang-dev.github.io/jiangrui-ai-flight-lab/',
       slug: 'ai-flight-lab', title: 'AI Flight Lab 个人网站',
-      value: '基于 Vue 3 + Vite 的个人作品与 AI 实验展示站，已上线',
-      role: '制作者', stack: ['Vue 3', 'TypeScript', 'Vite', 'Tailwind CSS', 'GSAP', 'Three.js'],
-      period: '2026.05–07',
+      value: '个人作品集站：Vite 8 + React 19 岛屿架构；三档媒体 + CDN/Releases 兜底，SW 跳过媒体缓存；字体自托管、0 外部请求；五视口/CLS/FPS/可达性验收',
+      role: '制作者', stack: ['Vite 8', 'React 19', 'TypeScript', 'Three.js', 'GSAP'],
+      period: '2026.06–2026.12',
       links: { live: 'https://999888666jiang-dev.github.io/jiangrui-ai-flight-lab/', repo: 'https://github.com/999888666jiang-dev/jiangrui-ai-flight-lab' },
       cover: 'media/projects/ai-flight-lab/cover.webp', images: [],
       status: 'live', category: 'web', featured: true, order: 2, alt: 'AI Flight Lab 首屏截图',
@@ -174,13 +172,13 @@ export const siteContent = {
     {
       sourceType: 'external', externalUrl: 'https://tiefanwan.online/',
       slug: 'tiefanwan', title: '铁饭碗 · 全国公职岗位查询',
-      value: '结构化查询公务员/事业编/军队文职/央国企/铁路/空乘等岗位与地市人才周；13,936 条广东/江苏 + 31 条北京；保留官方原文/报名截止/考试时间/来源；线上可用，数据覆盖 partial（T-08 未完成）',
+      value: '结构化查询公务员/事业编/军队文职/央国企/铁路/空乘等岗位与地市人才周；每条保留官方原文/报名截止/考试时间/来源；线上可用，数据覆盖持续扩充（partial，T-08 未完成）',
       role: '作者', stack: ['HTML', 'CSS', 'JavaScript', 'Python 云函数采集'],
-      period: '2026.11',
+      period: '2026.11–至今',
       links: { live: 'https://tiefanwan.online/' },
       cover: 'media/projects/tiefanwan/cover.webp', images: [],
       status: 'live', category: 'tool', featured: false, order: 3, alt: '铁饭碗 · 全国公职岗位查询 首屏截图（线上）',
-      rightsNote: '数据来自官方公告；历史职位不标为当前可报；覆盖 partial，T-08 未完成；未核验 repo 不填', detailPath: null
+      rightsNote: '数据来自官方公告；历史职位不标为当前可报；线上可用但覆盖 partial（T-08 未完成）；未核验 repo 不填', detailPath: null
     },
     {
       sourceType: 'external', externalUrl: 'https://999888666jiang-dev.github.io/daliuren/',
