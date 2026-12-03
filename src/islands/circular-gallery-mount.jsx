@@ -18,6 +18,7 @@ function gallerySize() {
 export function buildGalleryItems() {
   return (siteContent.projects ?? []).slice()
     .sort((x, y) => (x.order ?? 999) - (y.order ?? 999))
+    .slice(0, 6)
     .map((project) => ({
     image: `${BASE}${project.cover}`,
     text: `${project.title ?? '作品'}${SUFFIX[project.sourceType] ?? ''}`,

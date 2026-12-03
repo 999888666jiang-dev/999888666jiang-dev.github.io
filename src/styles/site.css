@@ -1848,3 +1848,18 @@ html.cards-visible .frame .hero-actions { display: none !important; }
   .hero-actions__proof { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-cta { transition: none; } }
+
+/* ================= M13-B skill grid (3 cols >=1024, single <1024) ================= */
+#about .skill-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+#about .skill-card {
+  height: 100%;
+  padding: var(--space-5);
+}
+@media (max-width: 1023px) {
+  #about .skill-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
+}

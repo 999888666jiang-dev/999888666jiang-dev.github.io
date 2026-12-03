@@ -181,6 +181,17 @@ export const siteContent = {
       rightsNote: '数据来自官方公告；历史职位不标为当前可报；线上可用但覆盖 partial（T-08 未完成）；未核验 repo 不填', detailPath: null
     },
     {
+      sourceType: 'case-study', externalUrl: null,
+      slug: 'thesisflow', title: 'ThesisFlow · 证据约束型 AI 论文工作台',
+      value: '证据约束型 AI 论文工作台：要求档案→资料检索→证据片段→章节初稿→质量门禁→DOCX 导出；DeepSeek Flash/Pro 分级路由、token 预算与频控、服务端二次校验；私有代码，仅公开概述',
+      role: '独立开发', stack: ['Vue 3', 'TypeScript', 'FastAPI', 'PostgreSQL', 'Redis', 'MinIO', 'Docker Compose'],
+      period: '2026.08–至今',
+      links: {}, cover: 'media/projects/thesisflow/cover.webp', images: [],
+      status: 'wip', category: 'case-study', featured: false, order: 4,
+      alt: 'ThesisFlow 文字封面（非项目截图）',
+      rightsNote: '私有代码/截图不公开；仅公开简历级概述；不声称已上线', detailPath: null
+    },
+    {
       sourceType: 'external', externalUrl: 'https://999888666jiang-dev.github.io/daliuren/',
       slug: 'daliuren', title: '观象 · 大六壬',
       value: '可复核的大六壬排盘、古籍溯源与 AI 解读，已上线',
@@ -188,7 +199,7 @@ export const siteContent = {
       period: '2026.09',
       links: { live: 'https://999888666jiang-dev.github.io/daliuren/', repo: 'https://github.com/999888666jiang-dev/daliuren' },
       cover: 'media/projects/daliuren/cover.webp', images: [],
-      status: 'live', category: 'web', featured: true, order: 4, alt: '观象 · 大六壬 首屏截图',
+      status: 'live', category: 'web', featured: true, order: 5, alt: '观象 · 大六壬 首屏截图',
       rightsNote: '公开仓库，未附 LICENSE；仅作作品展示', detailPath: null
     },
     {
@@ -199,7 +210,7 @@ export const siteContent = {
       period: '2026.11',
       links: { live: 'https://999888666jiang-dev.github.io/qzfs-reader/', repo: 'https://github.com/999888666jiang-dev/qzfs-reader' },
       cover: 'media/projects/qzfs-reader/cover.webp', images: [],
-      status: 'live', category: 'reader', featured: false, order: 5, alt: '全职法师阅读站 UI 框架截图（不展示正文）',
+      status: 'live', category: 'reader', featured: false, order: 6, alt: '全职法师阅读站 UI 框架截图（不展示正文）',
       rightsNote: '仅展示阅读界面与前端实现；小说正文版权归原作者，不展示正文', detailPath: null
     },
     {
@@ -209,7 +220,7 @@ export const siteContent = {
       role: '作者', stack: ['React 19', 'TypeScript', 'Vite', 'ECharts', 'Tailwind CSS'],
       period: '2026.06',
       links: {}, cover: 'media/projects/yunyanfpv/cover.webp', images: [],
-      status: 'wip', category: 'tool', featured: false, order: 6, alt: '云烟 FPV 工作台截图（实验，PID 效果待验证）',
+      status: 'wip', category: 'tool', featured: false, order: 7, alt: '云烟 FPV 工作台截图（实验，PID 效果待验证）',
       rightsNote: '本地实验；PID 分析效果未验证；不宣称准确或专业', detailPath: null
     },
     {
@@ -219,16 +230,10 @@ export const siteContent = {
       role: '设计 / 开发', stack: ['Electron', 'JavaScript', 'DSH 插件', '本地 sidecar'],
       period: '2026.11',
       links: {}, cover: 'media/projects/guwang-yuan-2/cover.webp', images: [],
-      status: 'archived', category: 'case-study', featured: false, order: 7, alt: '蛊王源 2 代窗口截图（过程证据）',
+      status: 'archived', category: 'case-study', featured: false, order: 8, alt: '蛊王源 2 代窗口截图（过程证据）',
       rightsNote: '失败项目复盘；截图仅作过程证据，不宣称可用产品', detailPath: null
     }
   ],
-
-  // NDA：真实名称保留在数据里，页面不渲染标题/链接/截图，只显示一句说明。
-  ndaNote: {
-    title: '毕业论文全流程工作台',
-    display: '另有 1 个私有 / NDA 项目，面试时可说明。'
-  },
 
   media: {
     hero: `${BASE}media/hero.mp4`,
