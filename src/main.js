@@ -245,6 +245,11 @@ function renderProjects() {
     body.append(titleRow, make('p', 'project-card__value', project.value ?? ''), chips, meta, linksEl);
     if (project.note) body.append(make('p', 'project-card__note', project.note));
     card.append(body);
+    /* M17-P0: whole static card click opens the same detail (links/buttons keep their own action) */
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a, button')) return;
+      detailBtn.click();
+    });
     projectsEl.append(card);
   }
 }
@@ -380,16 +385,19 @@ function initProjectsGallery() {
           void selected.offsetWidth;
           selected.classList.add('caption-enter');
         };
+        /* M17-P0: keyboard focus may land inside the static grid while the lazy gallery is loading;
+           the mount hides the grid, so capture the *current* focus before it is replaced. */
+        const activeAtMount = document.activeElement;
         const api = mountGallery({ reduced: narrative.reduced, onActiveChange: syncCaption });
         clearTimeout(timer);
         if (!api) { fallback(); return; }
         syncCaption(0);
-        // M12-A: restoring focus after lazy mount (no wrapper); only when a grid/stage item previously held focus
+        // M12-A / M17-P0: restoring focus after lazy mount (no wrapper) when a grid/stage item held focus
         const relFocus = () => {
           const galleryRoot = section.querySelector('.circular-gallery');
           if (!galleryRoot) return;
-          const wasInside = !!prevFocus && prevFocus !== document.body && !!(prevFocus.closest?.('.project-grid') || prevFocus.closest?.('.projects-stage'));
-          if (wasInside && document.activeElement === document.body) galleryRoot.focus({ preventScroll: true });
+          const held = [prevFocus, activeAtMount].find((el) => el && el !== document.body && (el.closest?.('.project-grid') || el.closest?.('.projects-stage')));
+          if (held && document.activeElement === document.body) galleryRoot.focus({ preventScroll: true });
         };
         requestAnimationFrame(() => requestAnimationFrame(relFocus));
       })

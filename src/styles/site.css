@@ -2065,3 +2065,9 @@ html.narrative .stage::after { z-index: 1; }
   #experience .exp-list { grid-template-columns: 1fr; }
   #experience .exp-card--campus { grid-column: auto; }
 }
+
+/* M17-P0 card click affordance */
+#projects .project-card { cursor: pointer; }
+
+/* M17-P0: skip link lands keyboard focus on the about section (tabindex=-1), no giant section focus ring */
+#about:focus, #about:focus-visible { outline: none !important; }

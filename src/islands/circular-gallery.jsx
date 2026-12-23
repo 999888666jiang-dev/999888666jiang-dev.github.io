@@ -8,6 +8,8 @@ const DEFAULT_FONT = 'bold 30px Figtree';
 const SEGMENTS_X = 32;
 const SEGMENTS_Y = 24;
 const INTRO_SECONDS = 1.4;
+/* M17-P0: click vs drag threshold — 6px was too tight for mouse/trackpad clicks (7px jitter = drag, no detail). */
+const DRAG_THRESHOLD = 12;
 const WORLD_HEIGHT = 16.57;
 const CLASSES = {
   root: 'circular-gallery',
@@ -854,7 +856,9 @@ const CircularGallery = ({
         start: state.target,
         moved: false,
         samples: [],
-        p
+        p,
+        /* M17-P0: remember the card under the press point; a click opens it even if layout drifts a px */
+        downCard: hit(p)
       };
       state.lastInput = performance.now();
       wake();
@@ -865,7 +869,7 @@ const CircularGallery = ({
       if (drag && drag.id === event.pointerId) {
         const dx = event.clientX - drag.x0;
         const dy = event.clientY - drag.y0;
-        if (!drag.moved && Math.hypot(dx, dy) > 6) {
+        if (!drag.moved && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
           if (Math.abs(dy) > Math.abs(dx) && event.pointerType !== 'mouse') {
             state.drag = null;
             return;
@@ -893,7 +897,9 @@ const CircularGallery = ({
       state.drag = null;
       container.removeAttribute('data-dragging');
       if (container.hasPointerCapture?.(event.pointerId)) container.releasePointerCapture(event.pointerId);
-      if (drag.moved) {
+      /* M17-P0: if the pointer returns near its press point, still treat it as a click (hand jitter out-and-back). */
+      const endsNearStart = Math.hypot(event.clientX - drag.x0, event.clientY - drag.y0) <= DRAG_THRESHOLD;
+      if (drag.moved && !endsNearStart) {
         const samples = drag.samples;
         if (samples.length > 1) {
           const a = samples[0];
@@ -905,8 +911,16 @@ const CircularGallery = ({
         snapNow();
         return;
       }
-      const card = hit(drag.p);
+      if (drag.moved) {
+        /* jitter out-and-back: undo any transient drag target and fall through to the click path */
+        state.target = drag.start;
+        state.scroll = drag.start;
+        state.velocity = 0;
+      }
       const s = settingsRef.current;
+      /* M17-P0: click = press-card first (tiny jitter / drift must not swallow the click), then press/up point hit */
+      let card = drag.downCard ? cards.find(c => c.index === drag.downCard.index) || drag.downCard : null;
+      if (!card) card = hit(drag.p) || hit(point(event));
       if (!card) {
         if (state.open > 0.5) close();
         return;
