@@ -376,6 +376,9 @@ function initProjectsGallery() {
         const syncCaption = (index) => {
           if (!selected) return;
           selected.textContent = items[index]?.text ?? '';
+          selected.classList.remove('caption-enter');
+          void selected.offsetWidth;
+          selected.classList.add('caption-enter');
         };
         const api = mountGallery({ reduced: narrative.reduced, onActiveChange: syncCaption });
         clearTimeout(timer);
@@ -460,11 +463,26 @@ if (content.islands?.lanyard !== false && canUseLanyard) {
   else setTimeout(startLanyard, 1400);
 }
 
-/* M8.1 Bloom：入场 reveal（只 transform/opacity；reduced 与无 JS 静态可见） */
+/* M16 P0：章节 reveal —— motion-ready 才隐藏；IO once；opacity 0→1 + translateY 12→0；420ms；子项 stagger 40ms（最多 6 项） */
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (!('IntersectionObserver' in window)) return;
-  document.documentElement.classList.add('js-reveal');
+  const selector = [
+    '.doc-kicker', '.doc-title', '.doc-lede', '.about-mission',
+    '#about .about-pills li', '#about .about-approach li', '#about .skill-card',
+    '#honors .honor-list > li', '#contact .contact-mission', '#contact .contact-card',
+    '#projects .project-card'
+  ].join(',');
+  const targets = [...document.querySelectorAll(selector)];
+  if (!targets.length) return;
+  document.documentElement.classList.add('motion-ready');
+  const counts = new Map();
+  for (const el of targets) {
+    const key = el.parentElement;
+    const i = counts.get(key) || 0;
+    counts.set(key, i + 1);
+    el.style.setProperty('--reveal-i', String(Math.min(i, 5)));
+  }
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -472,10 +490,7 @@ if (content.islands?.lanyard !== false && canUseLanyard) {
       io.unobserve(entry.target);
     }
   }, { threshold: 0.12 });
-  document.querySelectorAll('#about .skill-card, #experience .exp-card, #about .about-pills li, .doc-kicker').forEach((el, i) => {
-    el.style.setProperty('--reveal-i', String(i % 6));
-    io.observe(el);
-  });
+  for (const el of targets) io.observe(el);
 })();
 /* M9 详情区单一状态源：video 背景 + 粒子；离开即移除 class / pause / cancel rAF，tick 不得回写 */
 function initDetailScene() {
@@ -625,16 +640,36 @@ function initExpCards() {
     list.append(card);
   }
   document.documentElement.classList.add('exp-reveal');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const entry of entries) entry.target.classList.toggle('is-inview', entry.isIntersecting);
-    }, { threshold: 0.12 });
-    for (const card of list.querySelectorAll('.exp-card')) io.observe(card);
-  } else {
-    for (const card of list.querySelectorAll('.exp-card')) card.classList.add('is-inview');
-  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('motion-ready');
+  const cards = [...list.querySelectorAll('.exp-card')];
+  cards.forEach((card, i) => card.style.setProperty('--reveal-i', String(Math.min(i, 5))));
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-inview');
+      io.unobserve(entry.target);
+    }
+  }, { threshold: 0.12 });
+  for (const card of cards) io.observe(card);
 }
 initExpCards();
+/* M16 P1：右侧 5 个章节进度点（只读装饰；不抢焦点） */
+(() => {
+  const dots = [...document.querySelectorAll('[data-section-dots] > span')];
+  if (!dots.length || !('IntersectionObserver' in window)) return;
+  const sections = ['about', 'experience', 'projects', 'honors', 'contact'].map((id) => document.getElementById(id));
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const i = sections.indexOf(entry.target);
+      if (i < 0) continue;
+      if (entry.isIntersecting) dots.forEach((dot, j) => dot.classList.toggle('is-active', i === j));
+      else if (dots[i].classList.contains('is-active')) dots[i].classList.remove('is-active');
+    }
+  }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+  for (const section of sections) if (section) io.observe(section);
+})();
 /* M9 收尾：hero 只淡出 #about；section-three IO 加 visible；只动 opacity/transform */
 function initM9Outro() {
   const about = document.getElementById('about');

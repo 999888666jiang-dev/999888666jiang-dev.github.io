@@ -1536,8 +1536,8 @@ html.cards-visible .exp-list { display: none !important; }
 /* M9 静态三卡：experience 内 3 列 grid + IO reveal（只动 opacity/transform） */
 .exp-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); align-items: stretch; }
 .exp-card { background: color-mix(in srgb, var(--color-sheet) 90%, transparent); border: 1px solid var(--color-hairline); border-radius: var(--radius-lg); padding: clamp(18px, 2vw, 26px); }
-html.exp-reveal .exp-card { opacity: 0; transform: translateY(14px); transition: opacity var(--dur-slower) ease, transform var(--dur-slower) ease; }
-html.exp-reveal .exp-card.is-inview { opacity: 1; transform: none; }
+html.motion-ready .exp-card { opacity: 0; transform: translateY(12px); }
+html.motion-ready .exp-card.is-inview { opacity: 1; transform: none; animation: m16Reveal 420ms var(--ease-expo) backwards; animation-delay: calc(var(--reveal-i, 0) * 40ms); }
 html.cards-js .exp-list, html.cards-visible .exp-list { display: grid !important; }
 @media (max-width: 899px), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .exp-list { grid-template-columns: 1fr; }
@@ -1955,3 +1955,100 @@ html.cards-visible .frame .hero-actions { display: none !important; }
   line-height: 1.6;
 }
 .about-approach strong { color: var(--color-ink); font-weight: 600; }
+
+/* ================= M16 P0/P1 interaction & aesthetic (transform/opacity only) ================= */
+/* P0-1 section reveal (motion-ready only; IO once in main.js; animation so card hover transitions stay intact) */
+@keyframes m16Reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+html.motion-ready :where(.doc-kicker, .doc-title, .doc-lede, .about-mission, #about .about-pills li, #about .about-approach li, #about .skill-card, #honors .honor-list > li, #contact .contact-mission, #contact .contact-card, #projects .project-card) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+html.motion-ready :where(.doc-kicker, .doc-title, .doc-lede, .about-mission, #about .about-pills li, #about .about-approach li, #about .skill-card, #honors .honor-list > li, #contact .contact-mission, #contact .contact-card, #projects .project-card).is-inview {
+  opacity: 1;
+  transform: none;
+  animation: m16Reveal 420ms var(--ease-expo) backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 40ms);
+}
+/* P0-2 project card hover: translateY(-2px) + cover scale 1.02; 140ms; touch/reduced off */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #projects .project-card { transition: translate 140ms var(--ease-expo), transform 140ms var(--ease-expo), border-color 140ms var(--ease-expo), opacity 420ms var(--ease-expo); }
+  #projects .project-card__media img { transition: transform 140ms var(--ease-expo); will-change: transform; }
+  #projects .project-card:hover { translate: none; transform: translateY(-2px); }
+  #projects .project-card:hover .project-card__media img { transform: scale(1.02); }
+  #projects .project-card:active { translate: none; transform: translateY(0); }
+  #projects .project-card:active .project-card__media img { transform: none; }
+}
+#projects .project-card:focus-within { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+/* P0-3 link underline expand (120ms) + nav fallback capsule 180ms */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-card__link, .contact-link, .pd-links a, .detail-html__links a { position: relative; text-decoration: none !important; }
+  .project-card__link::after, .contact-link::after, .pd-links a::after, .detail-html__links a::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 120ms var(--ease-expo);
+    pointer-events: none;
+  }
+  .project-card__link:hover::after, .contact-link:hover::after, .pd-links a:hover::after, .detail-html__links a:hover::after,
+  .project-card__link:focus-visible::after, .contact-link:focus-visible::after, .pd-links a:focus-visible::after, .detail-html__links a:focus-visible::after { transform: scaleX(1); }
+  .gooey-nav__fallback { transition: transform 180ms var(--ease-expo), opacity 180ms linear, width 180ms var(--ease-expo), height 180ms var(--ease-expo); }
+}
+/* P0-4 caption fade 140ms, no translate */
+@keyframes m16CaptionIn { from { opacity: 0; } to { opacity: 1; } }
+.projects-selected.caption-enter { animation: m16CaptionIn 140ms var(--ease-expo) both; }
+/* P1-1 section dots >=1200: 5 x 8px, active 240ms, non-focusable */
+.section-dots { display: none; }
+@media (min-width: 1200px) {
+  .section-dots { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: var(--z-nav); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+  .section-dots span { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--color-ink) 26%, transparent); opacity: .65; transform: scale(1); transition: opacity 240ms var(--ease-expo), transform 240ms var(--ease-expo), background-color 240ms var(--ease-expo); }
+  .section-dots span.is-active { background: var(--color-ink); opacity: 1; transform: scale(1); }
+}
+/* P1-2 SCROLL 20px line 1.8s loop 0→6; reduced off */
+.foot [data-foot="1"] { display: inline-flex; align-items: center; gap: 10px; }
+.foot [data-foot="1"]::after { content: ""; width: 1px; height: 20px; background: currentColor; opacity: .65; animation: m16ScrollLine 1.8s ease-in-out infinite; }
+@keyframes m16ScrollLine { 0%, 100% { transform: translateY(0); opacity: .4; } 50% { transform: translateY(6px); opacity: .85; } }
+/* P1-3 kicker line scaleX .4→1 240ms (motion-ready only) */
+html.motion-ready .doc-kicker::after { transform: scaleX(.4); transform-origin: left center; transition: transform 240ms var(--ease-expo); }
+html.motion-ready .doc-kicker.is-inview::after { transform: scaleX(1); }
+/* P1-4 detail overlay/panel open 160ms/220ms opacity + scale .98→1 */
+@keyframes m16DetailFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m16DetailPanel { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+.detail-modal:not([hidden]) { animation: m16DetailFade 160ms var(--ease-expo) both; }
+.detail-modal:not([hidden]) .detail-panel { animation: m16DetailPanel 220ms var(--ease-expo) both; }
+/* P1-5 tech tag stagger 40ms (max 6), honor items use reveal stagger */
+@keyframes m16TagIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ready #projects .project-card.is-inview .project-card__stack li { animation: m16TagIn 240ms var(--ease-expo) both; }
+  html.motion-ready #projects .project-card.is-inview .project-card__stack li:nth-child(1) { animation-delay: 0ms; }
+  html.motion-ready #projects .project-card.is-inview .project-card__stack li:nth-child(2) { animation-delay: 40ms; }
+  html.motion-ready #projects .project-card.is-inview .project-card__stack li:nth-child(3) { animation-delay: 80ms; }
+  html.motion-ready #projects .project-card.is-inview .project-card__stack li:nth-child(4) { animation-delay: 120ms; }
+  html.motion-ready #projects .project-card.is-inview .project-card__stack li:nth-child(5) { animation-delay: 160ms; }
+  html.motion-ready #projects .project-card.is-inview .project-card__stack li:nth-child(n+6) { animation-delay: 200ms; }
+}
+/* P1-6 hero white local glow 6–8% (no colored accent / gradient text) */
+.hero-glow { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse 40% 44% at 78% 26%, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0) 70%); }
+html.narrative .stage::after { z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .projects-selected.caption-enter { animation: none; }
+  .foot [data-foot="1"]::after { animation: none; transform: none; }
+  .section-dots span { transition: none; }
+  .detail-modal:not([hidden]), .detail-modal:not([hidden]) .detail-panel { animation: none; }
+  html.motion-ready #projects .project-card.is-inview .project-card__stack li { animation: none; }
+  html.motion-ready .doc-kicker::after { transform: none; transition: none; }
+  #projects .project-card, #projects .project-card__media img { transition: none !important; }
+  #projects .project-card:hover { translate: none !important; transform: none !important; }
+  #projects .project-card:hover .project-card__media img { transform: none !important; }
+}
+
+/* M16 touch-disables project hover */
+@media (hover: none), (pointer: coarse) {
+  #projects .project-card:hover { translate: none !important; transform: none !important; }
+  #projects .project-card:hover .project-card__media img { transform: none !important; }
+}

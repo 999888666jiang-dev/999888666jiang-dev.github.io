@@ -39,7 +39,8 @@ function NavIsland({ items, onSelect }) {
       frame={true}
       particleCount={size === 'sm' ? 10 : 14}
       spread={size === 'sm' ? 40 : 50}
-      timeVariance={size === 'sm' ? 200 : 300}
+      animationTime={180}
+      timeVariance={0}
       gooeyness={0.5}
       wobble={0.4}
       hoverEffect={true}
