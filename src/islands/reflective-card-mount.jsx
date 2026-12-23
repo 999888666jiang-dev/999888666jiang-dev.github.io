@@ -66,6 +66,7 @@ function DetailContent({ project }) {
           {links.repo && <a href={links.repo} target="_blank" rel="noopener noreferrer">公开仓库</a>}
           {!links.live && !links.repo && <span className="pd-muted">{project.note ? '本地 / 复盘项目' : '无公开链接'}</span>}
         </div>
+        {project.rightsNote && <p className="pd-rights">{project.rightsNote}</p>}
       </div>
     </div>
   );
@@ -235,6 +236,7 @@ export function openProjectDetail(slugOrIndex, { trigger = null } = {}) {
         <p class="detail-html__meta"></p>
         <p class="detail-html__stack"></p>
         <p class="detail-html__links"></p>
+        <p class="detail-html__rights"></p>
       </div>`;
     const status = statusFor(project);
     const cover = html.querySelector('.detail-html__cover');
@@ -261,6 +263,7 @@ export function openProjectDetail(slugOrIndex, { trigger = null } = {}) {
       linksEl.append(a);
     }
     if (!links.live && !links.repo) linksEl.textContent = '本地 / 复盘项目，无公开链接';
+    html.querySelector('.detail-html__rights').textContent = project.rightsNote ?? '';
     host.append(html);
   }
 

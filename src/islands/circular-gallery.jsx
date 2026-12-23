@@ -8,8 +8,10 @@ const DEFAULT_FONT = 'bold 30px Figtree';
 const SEGMENTS_X = 32;
 const SEGMENTS_Y = 24;
 const INTRO_SECONDS = 1.4;
-/* M17-P0: click vs drag threshold — 6px was too tight for mouse/trackpad clicks (7px jitter = drag, no detail). */
-const DRAG_THRESHOLD = 12;
+/* M18: drag starts at 6px (spec). A release within CLICK_SLOP of the press point is still a click
+   (P0: real mouse/trackpad clicks jitter 7–11px — never let that swallow the detail). */
+const DRAG_START = 6;
+const CLICK_SLOP = 12;
 const WORLD_HEIGHT = 16.57;
 const CLASSES = {
   root: 'circular-gallery',
@@ -869,7 +871,7 @@ const CircularGallery = ({
       if (drag && drag.id === event.pointerId) {
         const dx = event.clientX - drag.x0;
         const dy = event.clientY - drag.y0;
-        if (!drag.moved && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+        if (!drag.moved && Math.hypot(dx, dy) > DRAG_START) {
           if (Math.abs(dy) > Math.abs(dx) && event.pointerType !== 'mouse') {
             state.drag = null;
             return;
@@ -898,7 +900,7 @@ const CircularGallery = ({
       container.removeAttribute('data-dragging');
       if (container.hasPointerCapture?.(event.pointerId)) container.releasePointerCapture(event.pointerId);
       /* M17-P0: if the pointer returns near its press point, still treat it as a click (hand jitter out-and-back). */
-      const endsNearStart = Math.hypot(event.clientX - drag.x0, event.clientY - drag.y0) <= DRAG_THRESHOLD;
+      const endsNearStart = Math.hypot(event.clientX - drag.x0, event.clientY - drag.y0) <= CLICK_SLOP;
       if (drag.moved && !endsNearStart) {
         const samples = drag.samples;
         if (samples.length > 1) {

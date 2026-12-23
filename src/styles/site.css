@@ -2071,3 +2071,56 @@ html.narrative .stage::after { z-index: 1; }
 
 /* M17-P0: skip link lands keyboard focus on the about section (tabindex=-1), no giant section focus ring */
 #about:focus, #about:focus-visible { outline: none !important; }
+
+/* ================= M18: static card button semantics + rightsNote ================= */
+/* whole-card hit button (real <button>, Enter/Space native); sits under explicit links/detail button */
+#projects .project-card { position: relative; isolation: isolate; }
+#projects .project-card__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+}
+#projects .project-card__hit:focus-visible { outline: none !important; }
+#projects .project-card__body { z-index: auto; }
+#projects .project-card__links {
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+#projects .project-card__links a,
+#projects .project-card__links button { pointer-events: auto; }
+#projects .project-card__link--muted { pointer-events: none; }
+/* M18: rightsNote in 3D + HTML detail (all 11 projects carry it) */
+.pd-rights {
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-hairline);
+  color: var(--color-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+}
+.detail-html__rights {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-hairline);
+  color: var(--color-muted);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+}
+
+/* M18: landscape detail close stays inside the viewport */
+@media (orientation: landscape) and (max-height: 500px) {
+  .detail-close { top: 10px; right: 10px; z-index: 5; }
+}

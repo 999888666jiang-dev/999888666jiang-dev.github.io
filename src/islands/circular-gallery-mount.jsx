@@ -28,11 +28,31 @@ export function buildGalleryItems() {
 }
 
 function openDetail(slug, index, triggerOverride = null) {
-  if (document.querySelector('.detail-modal:not([hidden])')) return; // opening guard：防双开
+  // M18: opening guard only blocks a genuinely open dialog; a visible overlay without detail-lock is stale → clear it.
+  const modal = document.querySelector('.detail-modal:not([hidden])');
+  if (modal) {
+    if (document.documentElement.classList.contains('detail-lock')) {
+      console.warn('[detail] 已有详情打开，忽略重复触发', slug);
+      return;
+    }
+    modal.hidden = true;
+    console.warn('[detail] 清除 stale 详情遮罩后重开', slug);
+  }
+  if (typeof slug !== 'string') {
+    console.error('[detail] 打开详情失败：缺少 slug', { slug, index });
+    return;
+  }
   const trigger = triggerOverride ?? document.querySelector('.circular-gallery');
   import('./reflective-card-mount.jsx')
-    .then(({ openProjectDetail }) => openProjectDetail(slug, { trigger }))
-    .catch((error) => console.warn('[detail] 详情卡加载失败', error));
+    .then(({ openProjectDetail }) => {
+      try {
+        const ok = openProjectDetail(slug, { trigger });
+        if (!ok) console.error('[detail] 打开详情失败（未找到作品）', slug);
+      } catch (error) {
+        console.error('[detail] 打开详情失败', slug, error);
+      }
+    })
+    .catch((error) => console.error('[detail] 详情卡加载失败', slug, error));
 }
 
 function GalleryApp({ reduced, onActiveChange }) {

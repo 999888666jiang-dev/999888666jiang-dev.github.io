@@ -170,6 +170,28 @@ function renderProjects() {
   if (!projectsEl) return;
   // M17：按 order 排序；静态网格与轮播一致，全部 11 张（不再截断，无加载更多）
   const ordered = (content.projects ?? []).slice().sort((x, y) => (x.order ?? 999) - (y.order ?? 999));
+  // M18：静态卡（降级 / 无 WebGL）打开详情——统一入口；失败必须带 slug 输出到 console，不得静默
+  const openStaticDetail = (project, trigger) => {
+    const modal = document.querySelector('.detail-modal:not([hidden])');
+    if (modal) {
+      if (document.documentElement.classList.contains('detail-lock')) {
+        console.warn('[detail] 已有详情打开，忽略重复触发', project.slug);
+        return;
+      }
+      modal.hidden = true;
+      console.warn('[detail] 清除 stale 详情遮罩后重开', project.slug);
+    }
+    import('./islands/reflective-card-mount.jsx')
+      .then(({ openProjectDetail }) => {
+        try {
+          const ok = openProjectDetail(project.slug, { trigger });
+          if (!ok) console.error('[detail] 打开详情失败（未找到作品）', project.slug);
+        } catch (error) {
+          console.error('[detail] 打开详情失败', project.slug, error);
+        }
+      })
+      .catch((error) => console.error('[detail] 详情卡加载失败', project.slug, error));
+  };
   for (const project of ordered) {
     // P0 向后兼容：缺字段给默认值，老数据不填也能渲染
     const status = project.status ?? 'live';
@@ -179,14 +201,8 @@ function renderProjects() {
     const card = make('article', 'project-card');
     card.dataset.status = status;
     card.dataset.source = source;
-    const link = links.live || project.externalUrl || '';
-    const cover = link ? make('a', 'project-card__media') : make('div', 'project-card__media');
-    if (link) {
-      cover.href = link;
-      cover.target = '_blank';
-      cover.rel = 'noopener noreferrer';
-      cover.setAttribute('aria-label', `${project.title ?? '作品'}（${STATUS_LABEL[status] ?? '作品'}，新窗口打开）`);
-    }
+    // M18: 封面不再外链——封面/标题/空白都走整卡详情按钮；外链只保留显式「在线演示 / 公开仓库」a
+    const cover = make('div', 'project-card__media');
     if (project.cover) {
       const img = document.createElement('img');
       img.src = `${BASE}${project.cover}`;
@@ -197,7 +213,12 @@ function renderProjects() {
       img.decoding = 'async';
       cover.append(img);
     }
-    card.append(cover);
+    // M18: 整卡 button 语义（降级/无 WebGL 时逐卡 Tab，Enter/Space 打开详情；外链/详情按钮在上层）
+    const hit = make('button', 'project-card__hit');
+    hit.type = 'button';
+    hit.setAttribute('aria-label', `查看 ${project.title ?? '作品'} 详情`);
+    hit.addEventListener('click', () => openStaticDetail(project, hit));
+    card.append(hit, cover);
 
     const body = make('div', 'project-card__body');
     const titleRow = make('div', 'project-card__title-row');
@@ -236,20 +257,11 @@ function renderProjects() {
       event.preventDefault();
       detailBtn.click();
     });
-    detailBtn.addEventListener('click', () => {
-      import('./islands/reflective-card-mount.jsx')
-        .then(({ openProjectDetail }) => openProjectDetail(project.slug, { trigger: detailBtn }))
-        .catch((error) => console.warn('[detail] 详情加载失败', error));
-    });
+    detailBtn.addEventListener('click', () => openStaticDetail(project, detailBtn));
     linksEl.append(detailBtn);
     body.append(titleRow, make('p', 'project-card__value', project.value ?? ''), chips, meta, linksEl);
     if (project.note) body.append(make('p', 'project-card__note', project.note));
     card.append(body);
-    /* M17-P0: whole static card click opens the same detail (links/buttons keep their own action) */
-    card.addEventListener('click', (event) => {
-      if (event.target.closest('a, button')) return;
-      detailBtn.click();
-    });
     projectsEl.append(card);
   }
 }
@@ -407,6 +419,10 @@ function initProjectsGallery() {
         console.warn('[gallery] 轮播加载失败，回退静态网格', error);
       });
   };
+  // M18: 键盘用户从顶部 Tab 进来时提前挂载轮播，避免先落入静态卡再被隐藏（正常模式只保留轮播一条路径）
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Tab' && !started) start();
+  }, { capture: true, once: true });
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
