@@ -63,7 +63,7 @@
 
 | 字段 | 值 | 说明 |
 | --- | --- | --- |
-| `contact.email` | 3164175833@qq.com | 简历公开邮箱 |
+| `contact.email` | JiangRui_cd@qq.com | 简历公开邮箱 |
 | `contact.github` | https://github.com/999888666jiang-dev | 公开 GitHub 主页 |
 | 手机号 | **不写入任何文件** | 源码公开 = 内容公开（`noindex` 不是访问控制） |
 

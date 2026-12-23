@@ -129,6 +129,16 @@ function renderAbout() {
   if (mission) mission.textContent = content.about?.mission ?? '';
   const pills = $('[data-about-pills]');
   if (pills) for (const pill of content.about?.pills ?? []) pills.append(make('li', null, pill));
+  const approach = $('[data-about-approach]');
+  if (approach) {
+    for (const line of content.about?.approach ?? []) {
+      const li = make('li', null);
+      const cut = String(line).indexOf('：');
+      if (cut > 0) li.append(make('strong', null, String(line).slice(0, cut)), document.createTextNode(String(line).slice(cut)));
+      else li.textContent = line;
+      approach.append(li);
+    }
+  }
   const skills = $('[data-skills]');
   if (!skills) return;
   for (const skill of content.skills ?? []) {

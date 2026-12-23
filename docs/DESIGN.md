@@ -199,6 +199,7 @@ breakpoints: { mobile: "375px", tablet: "768px", narrow: "899px", desktop: "1280
 
 ## 10. Iteration · 迭代与验收
 
+- **M15 12-11 版简历内容同步（2026-12-24）**：邮箱 JiangRui_cd@qq.com；经历仅憨睡博士（极飞归档 docs/content-archive.md）；projects 10 条（AI Flight Lab 归档），初始 6 = star / ThesisFlow / 铁饭碗 / 大六壬 / qzfs / 中医自研；新增 中医自研（wip）、众康联·中医 AI 问诊（local/archived）、智能止鼾新品（local/archived），三张新卡与 ThesisFlow 用深色文字型 typographic cover（1600×1000 WebP）；技能 2 组（大模型应用 / RAG / Agent；工程能力），≥768 两列、<768 单列、等高 padding24；honors 2 银奖 + CAAC 三证（软著归档）；about.approach 两条（技术跟进 / 学习与解决问题）；proof 4 个在线作品；旧邮箱全站清零。
 - **M14 静态作品卡上下布局（2026-12-04）**：修复静态网格文字压在封面亮部（星烛/铁饭碗浅色封面不可读、AI 标题与封面内文字重叠）；`.project-card` flex column + overflow hidden，`__media` 16:10 图像、`__body` 实底 `--color-surface-1` + hairline + min-height 196，禁止透明/负 margin/absolute 铺满；标题 20/1.25/600 单行 ellipsis、value 2 行 clamp、stack 48px、meta/links 单行；6 卡等高、value 不撑高；静态网格**随内容自然撑高、页面整体滚动**（无内部滚动窗口/滚动条）；移动单列同布局 padding 20。**构图差异见 §7 ProjectCard**：静态网格上下卡 vs 轮播图像+caption，共享 16:10/字号/token，不强行像素一致。
 - **M11.0（本文档）**：只出 DESIGN.md，不改样式。验收：YAML 可解析、8 章齐、token 表完整、components ≥10、无散落裸色值（颜色集中在 Colors 章）。
 - **M11.1 P0**：字号收敛 7 级（正文 16/1.7、无 <12px、中文无负字距、system-ui）、`:focus-visible` 2px+offset2、颜色/间距/圆角/z-index 走 token、灰阶收敛 4 档、文字列局部底 AA；清理 `index.html` 字面量 `\n`；OG/canonical 改 `https://yunyanfpv.cn/`。
