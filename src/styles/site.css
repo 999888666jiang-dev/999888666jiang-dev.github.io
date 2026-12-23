@@ -2052,3 +2052,16 @@ html.narrative .stage::after { z-index: 1; }
   #projects .project-card:hover { translate: none !important; transform: none !important; }
   #projects .project-card:hover .project-card__media img { transform: none !important; }
 }
+
+/* ================= M17: all 11 projects + experience 2 cols ================= */
+/* project grid: >=1024 3 cols, 768–1023 2 cols, <=767 1 col (all 11 cards, natural height) */
+@media (max-width: 767.98px) { .project-grid { grid-template-columns: 1fr; } }
+@media (min-width: 768px) and (max-width: 1023px) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* experience: 极飞 + 憨睡 2 cols >=768; campus/education spans full row; single <=767 */
+#experience .exp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#experience .exp-card--campus { grid-column: 1 / -1; }
+@media (max-width: 767.98px) {
+  #experience .exp-list { grid-template-columns: 1fr; }
+  #experience .exp-card--campus { grid-column: auto; }
+}

@@ -168,9 +168,9 @@ function renderProjects() {
   const BASE = import.meta.env.BASE_URL;
   const projectsEl = $('[data-projects]');
   if (!projectsEl) return;
-  // M13-B：按 order 排序；静态网格与轮播一致，初始只渲染前 6 条（3×2）
+  // M17：按 order 排序；静态网格与轮播一致，全部 11 张（不再截断，无加载更多）
   const ordered = (content.projects ?? []).slice().sort((x, y) => (x.order ?? 999) - (y.order ?? 999));
-  for (const project of ordered.slice(0, 6)) {
+  for (const project of ordered) {
     // P0 向后兼容：缺字段给默认值，老数据不填也能渲染
     const status = project.status ?? 'live';
     const source = project.sourceType ?? 'external';
