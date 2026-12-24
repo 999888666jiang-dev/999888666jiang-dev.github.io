@@ -5,9 +5,10 @@ import { initOrientationPrompt } from './ui/orientation-prompt.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-/* M19 移动 lite（≤767 或 saveData）：无 Lanyard 3D、无轮播（用静态 11 卡）、无详情粒子、无进度点；桌面全量 */
+/* M19 移动 lite（≤767 / saveData / prefers-reduced-motion）：无 Lanyard 3D、无轮播（用静态 11 卡）、无详情粒子、无进度点；桌面全量 */
 const saveData = !!navigator.connection?.saveData;
-const lite = innerWidth <= 767 || saveData;
+const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lite = innerWidth <= 767 || saveData || prefersReduced;
 if (lite) document.documentElement.classList.add('lite');
 
 function setMeta() {
