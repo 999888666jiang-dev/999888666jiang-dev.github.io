@@ -77,6 +77,9 @@ let root = null;
 let keydown = null;
 let savedScrollY = 0;
 let lastTrigger = null;
+function traceDetailScroll(source, top) {
+  try { (window.__scrollTrace = window.__scrollTrace || []).push({ source, top: Math.round(top), t: Math.round(performance.now()) }); } catch { /* noop */ }
+}
 let wasOpen = false;
 let historyPushed = false;
 
@@ -113,13 +116,15 @@ function unlockScroll() {
   document.documentElement.classList.remove('detail-lock');
   document.body.style.overflow = '';
   const y = savedScrollY;
+  traceDetailScroll('detail-restore', y);
   window.scrollTo({ top: y, behavior: 'instant' });
   // 焦点归还/浏览器恢复可能在下一帧改变滚动位置，再断言一次
   requestAnimationFrame(() => {
+    traceDetailScroll('detail-restore-raf', y);
     window.scrollTo({ top: y, behavior: 'instant' });
   });
   setTimeout(() => {
-    if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: 'instant' });
+    if (Math.abs(window.scrollY - y) > 2) { traceDetailScroll('detail-restore-timeout', y); window.scrollTo({ top: y, behavior: 'instant' }); }
   }, 80);
 }
 

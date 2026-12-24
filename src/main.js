@@ -5,6 +5,11 @@ import { initOrientationPrompt } from './ui/orientation-prompt.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+/* M19 移动 lite（≤767 或 saveData）：无 Lanyard 3D、无轮播（用静态 11 卡）、无详情粒子、无进度点；桌面全量 */
+const saveData = !!navigator.connection?.saveData;
+const lite = innerWidth <= 767 || saveData;
+if (lite) document.documentElement.classList.add('lite');
+
 function setMeta() {
   const { meta } = content;
   document.documentElement.lang = meta.lang;
@@ -367,6 +372,7 @@ function initProjectsGallery() {
   if (content.islands?.gallery === false || content.islands?.circularGallery === false) return;
   const section = document.getElementById('projects');
   if (!section) return;
+  if (lite) { section.dataset.view = 'grid'; return; }
   let started = false;
   let prevFocus = null;
   const focusVisibleDetail = () => {
@@ -460,7 +466,7 @@ if (!narrative.reduced && content.islands?.gooeyNav !== false) {
 // M5：three Lanyard 岛屿按需加载。reduced-motion / 无 WebGL / 省流 / 加载失败 → 保持静态 front.jpg 卡
 const canUseLanyard = (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  if (navigator.connection?.saveData) return false;
+  if (lite) return false;
   if (!('requestIdleCallback' in window)) return true;
   try {
     return !!document.createElement('canvas').getContext('webgl2');
@@ -564,7 +570,7 @@ function initDetailScene() {
   const startVideo = () => { if (!videoRaf) videoRaf = requestAnimationFrame(videoTick); };
   const stopVideo = () => { if (videoRaf) { cancelAnimationFrame(videoRaf); videoRaf = 0; } video.pause(); };
   const buildParticles = () => {
-    if (!pCanvas || !pctx) return;
+    if (!pCanvas || !pctx || lite) { if (pCanvas) pCanvas.dataset.particles = '0'; return; }
     pCanvas.width = Math.max(1, Math.round(innerWidth * dpr));
     pCanvas.height = Math.max(1, Math.round(innerHeight * dpr));
     const count = Math.max(11, Math.round((innerWidth * innerHeight) / 20000)); /* M10H: density x0.6 */
@@ -580,7 +586,7 @@ function initDetailScene() {
   let lastP = 0;
   const particleTick = (now) => {
     partRaf = 0;
-    if (!active || !pctx) return;
+    if (!active || !pctx || lite) return;
     if (now - lastP < 1000 / 30) { partRaf = requestAnimationFrame(particleTick); return; }
     lastP = now;
     pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
@@ -594,7 +600,7 @@ function initDetailScene() {
     }
     partRaf = requestAnimationFrame(particleTick);
   };
-  const startParticles = () => { if (pctx && !partRaf) { lastP = 0; partRaf = requestAnimationFrame(particleTick); } };
+  const startParticles = () => { if (pctx && !partRaf && !lite) { lastP = 0; partRaf = requestAnimationFrame(particleTick); } };
   const stopParticles = () => { if (partRaf) { cancelAnimationFrame(partRaf); partRaf = 0; } if (pctx) pctx.clearRect(0, 0, pCanvas.width, pCanvas.height); };
   const load = () => {
     if (reduced || coarse) return;

@@ -23,6 +23,19 @@ const norm = (v, [a, b]) => clamp01((v - a) / (b - a));
 const lerp = (a, b, t) => a + (b - a) * t;
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* M19：所有 scrollTo 走这里并留下 trace，验收时可区分用户操作 / 导航 / viewport 重排 */
+function scrollWithTrace(source, top, behavior = 'instant') {
+  try {
+    (window.__scrollTrace = window.__scrollTrace || []).push({ source, top: Math.round(top), behavior, t: Math.round(performance.now()), w: innerWidth, h: innerHeight });
+  } catch { /* noop */ }
+  window.scrollTo({ top, behavior });
+}
+/* M19：≤899 用移动源（hero ≤2.2MB / reveal ≤1.2MB），桌面用 ≤4.0MB / ≤2.0MB 档 */
+function videoSourceFor(video) {
+  const mobile = innerWidth <= 899;
+  return (mobile && video.dataset.srcMobile) || video.dataset.srcDesktop || video.getAttribute('src') || '';
+}
+
 const root = document.documentElement;
 const hero = document.querySelector('[data-hero]');
 const revealVideo = document.querySelector('[data-reveal]');
@@ -42,6 +55,7 @@ let titleAltAt = 0.8;
 let titleCrewAt = 0.42;
 let titleState = 'main';
 let revealWanted = false;
+let revealArmed = false;
 let smoothed = 0;
 let target = 0;
 let raf = 0;
@@ -172,6 +186,18 @@ function wakeScrub() {
   if (!raf) raf = requestAnimationFrame(drawFrame);
 }
 
+/* M19：reveal 只在进入前 300px 加载（移动源≤1.2MB / 桌面≤2.0MB） */
+function armReveal() {
+  if (revealArmed) return;
+  revealArmed = true;
+  try {
+    const src = videoSourceFor(revealVideo);
+    if (src && revealVideo.getAttribute('src') !== src) revealVideo.setAttribute('src', src);
+    revealVideo.preload = 'auto';
+    revealVideo.load();
+  } catch { /* noop */ }
+}
+
 function setRevealWanted(wanted) {
   if (wanted === revealWanted) return;
   revealWanted = wanted;
@@ -268,7 +294,7 @@ navLinks.forEach((a) => {
   a.addEventListener('click', (event) => {
     const top = navTop(a.getAttribute('href'));
     event.preventDefault();
-    window.scrollTo({ top, behavior: 'smooth' });
+    scrollWithTrace('nav-click', top, 'smooth');
   });
 });
 
@@ -290,6 +316,7 @@ function apply() {
   root.style.setProperty('--s2', p2.toFixed(4));
   root.style.setProperty('--s3', p3.toFixed(4));
 
+  if (!revealArmed && scrollY >= revealStart * span - 300) armReveal();
   setRevealWanted(p >= revealStart && !pastNarrative);
   updateTitle(p, p3);
   target = p;
@@ -323,7 +350,7 @@ export function initNarrative({ statement, closing, onActive }) {
     a.addEventListener('click', (event) => {
       const top = navTop(a.getAttribute('href'));
       event.preventDefault();
-      window.scrollTo({ top, behavior: 'smooth' });
+      scrollWithTrace('nav-api', top, 'smooth');
     });
   });
 
@@ -335,10 +362,40 @@ export function initNarrative({ statement, closing, onActive }) {
 
   root.classList.add('narrative');
   measure();
+  let lastViewportWidth = innerWidth;
+  let orientationFlag = false;
 
-  hero.preload = 'auto';
-  try { hero.load(); } catch { /* noop */ }
-  hero.pause();
+  /* M19：首屏 0 mp4。hero 初始 preload=none 且不 load；首次滚动/触摸/按键意图时加载；
+     桌面可在 load 后 idle 加载（≤4.0MB）；≤899 用移动源（≤2.2MB）；saveData 不加载。 */
+  const saveData = !!navigator.connection?.saveData;
+  const mobileSource = innerWidth <= 899;
+  let heroStarted = false;
+  const startHero = () => {
+    if (heroStarted || saveData) return;
+    heroStarted = true;
+    const src = videoSourceFor(hero);
+    if (!src) return;
+    try {
+      if (hero.getAttribute('src') !== src) hero.setAttribute('src', src);
+      hero.preload = 'auto';
+      hero.load();
+      hero.pause();
+    } catch { /* noop */ }
+  };
+  const HERO_INTENT = ['scroll', 'touchstart', 'pointerdown', 'wheel', 'keydown'];
+  const onHeroIntent = () => { cleanupHeroIntent(); startHero(); };
+  const cleanupHeroIntent = () => HERO_INTENT.forEach((ev) => removeEventListener(ev, onHeroIntent, ev === 'scroll' ? { passive: true } : undefined));
+  if (!saveData) {
+    HERO_INTENT.forEach((ev) => addEventListener(ev, onHeroIntent, ev === 'scroll' ? { passive: true } : undefined));
+    if (!mobileSource) {
+      const scheduleIdle = () => setTimeout(() => {
+        if ('requestIdleCallback' in window) requestIdleCallback(startHero, { timeout: 2500 });
+        else setTimeout(startHero, 1200);
+      }, 600);
+      if (document.readyState === 'complete') scheduleIdle();
+      else addEventListener('load', scheduleIdle, { once: true });
+    }
+  }
   hero.addEventListener('loadedmetadata', () => {
     const p = clamp01(scrollY / span);
     smoothed = target = p;
@@ -355,16 +412,35 @@ export function initNarrative({ statement, closing, onActive }) {
     if (window.__m10fPrevLock && !locked) window.__detailCloseAt = Date.now();
     window.__m10fPrevLock = locked;
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  /* M19 跳顶根因修复：
+     - 手机地址栏收放 = 只有高度变化的 resize → 直接忽略（绝不 scrollTo）；
+     - 已离开叙事（内容区，scrollY≈aboutTop 之后）→ 只重算，不 scrollTo；
+     - 只有宽度变化 / orientationchange 且在叙事内 → 按叙事总进度 remap（不再 clamp(scrollY/span)=1 → 拉回 span）。 */
   const onViewportChange = () => {
     clearTimeout(rotateTimer);
     rotateTimer = setTimeout(() => {
       if (Date.now() - (window.__detailCloseAt || 0) < 800) return;
       if (document.documentElement.classList.contains('detail-lock')) return;
       if (document.querySelector('.detail-modal:not([hidden])')) return;
-      const progress = clamp01(scrollY / span);
+      const widthNow = innerWidth;
+      const orient = orientationFlag;
+      orientationFlag = false;
+      if (widthNow === lastViewportWidth && !orient) return;
+      lastViewportWidth = widthNow;
+      const aboutTop = contentOffset('#about');
+      const inContent = aboutTop != null && scrollY >= aboutTop - innerHeight * 0.45;
+      const beforeTotal = Math.max(1, span + span2 + span3);
+      const ratio = clamp01(scrollY / beforeTotal);
       measure();
-      window.scrollTo({ top: progress * span, behavior: 'instant' });
-      const mapped = clamp01(scrollY / span);
+      if (inContent) {
+        const mapped = clamp01(scrollY / Math.max(1, span));
+        smoothed = target = mapped;
+        apply();
+        return;
+      }
+      const top = ratio * Math.max(1, span + span2 + span3);
+      scrollWithTrace('viewport-remap', top, 'instant');
+      const mapped = clamp01(scrollY / Math.max(1, span));
       smoothed = target = mapped;
       if (Number.isFinite(hero.duration)) {
         try { hero.currentTime = scrubTime(mapped); } catch { /* noop */ }
@@ -374,7 +450,7 @@ export function initNarrative({ statement, closing, onActive }) {
     }, 150);
   };
   addEventListener('resize', onViewportChange, { passive: true });
-  addEventListener('orientationchange', onViewportChange);
+  addEventListener('orientationchange', () => { orientationFlag = true; onViewportChange(); });
   window.visualViewport?.addEventListener('resize', onViewportChange);
   document.fonts?.ready.then(() => { measure(); apply(); });
 
@@ -386,7 +462,7 @@ export function initNarrative({ statement, closing, onActive }) {
     apply,
     // 给 React 导航 / 键盘用：滚到真实落点
     scrollToSection(id) {
-      window.scrollTo({ top: navTop(id), behavior: 'smooth' });
+      scrollWithTrace('nav-api', navTop(id), 'smooth');
     }
   };
 }

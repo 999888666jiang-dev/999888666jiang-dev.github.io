@@ -63,6 +63,7 @@ export function initOrientationPrompt() {
     document.documentElement.classList.remove('orientation-lock');
     document.body.style.overflow = '';
     scrollLocked = false;
+    try { (window.__scrollTrace = window.__scrollTrace || []).push({ source: 'orientation-unlock', top: Math.round(savedScrollY), t: Math.round(performance.now()) }); } catch { /* noop */ }
     window.scrollTo({ top: savedScrollY, behavior: 'instant' });
   };
 
