@@ -363,6 +363,7 @@ export function initNarrative({ statement, closing, onActive }) {
   root.classList.add('narrative');
   measure();
   let lastViewportWidth = innerWidth;
+  let lastOrientation = matchMedia('(orientation: portrait)').matches;
   let orientationFlag = false;
 
   /* M19：首屏 0 mp4。hero 初始 preload=none 且不 load；首次滚动/触摸/按键意图时加载；
@@ -423,22 +424,26 @@ export function initNarrative({ statement, closing, onActive }) {
       if (document.documentElement.classList.contains('detail-lock')) return;
       if (document.querySelector('.detail-modal:not([hidden])')) return;
       const widthNow = innerWidth;
-      const orient = orientationFlag;
+      const orientationNow = matchMedia('(orientation: portrait)').matches;
+      const orientEvent = orientationFlag;
       orientationFlag = false;
-      if (widthNow === lastViewportWidth && !orient) return;
+      if (widthNow === lastViewportWidth && orientationNow === lastOrientation && !orientEvent) return;
       lastViewportWidth = widthNow;
+      lastOrientation = orientationNow;
+      const beforeSpan = span;
+      const progress = clamp01(scrollY / Math.max(1, beforeSpan));
       const aboutTop = contentOffset('#about');
       const inContent = aboutTop != null && scrollY >= aboutTop - innerHeight * 0.45;
-      const beforeTotal = Math.max(1, span + span2 + span3);
-      const ratio = clamp01(scrollY / beforeTotal);
       measure();
-      if (inContent) {
+      /* M19-A：只有 scrollY <= span+1（第一幕叙事带）才允许 remap scrollTo；
+         内容区 / 叙事中段（>span）只 measure()+apply()，不 scrollTo、不回写 scrollY。 */
+      if (inContent || scrollY > beforeSpan + 1) {
         const mapped = clamp01(scrollY / Math.max(1, span));
         smoothed = target = mapped;
         apply();
         return;
       }
-      const top = ratio * Math.max(1, span + span2 + span3);
+      const top = progress * span;
       scrollWithTrace('viewport-remap', top, 'instant');
       const mapped = clamp01(scrollY / Math.max(1, span));
       smoothed = target = mapped;
